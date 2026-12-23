@@ -2,7 +2,7 @@
 # PR のタイトル・body・issue 連結をローカルで検査する（正本ゲート。CI の pr-checks も同じ script を呼ぶ。
 # ADR: docs/adr/20261014-enable-github-actions-on-public-repo.md）。検査ロジックは
 # scripts/check-commit-msg.sh / scripts/check-pr-body-close.sh を再利用する。
-# 使い方: scripts/check-pr.sh [<PR番号>] [--head <branch>] [--repo <owner>/<name>] [--backlog]
+# 使い方: scripts/check-pr.sh [<PR番号>] [--head <branch>] [--repo <owner>/<name>]
 #   PR番号と --head の両方を省略した場合はカレント branch に紐づく PR を対象にする。
 #   CHECK_PR_TITLE_CMD: PR title を $1 で受け取る checker の shell command
 #   CHECK_PR_BODY_CMD: title を $1、PR body を stdin で受け取る checker の shell command
@@ -12,12 +12,10 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 PR_NUM=""
 REPO=""
 HEAD_BRANCH=""
-BACKLOG=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --repo) REPO="${2:?--repo には <owner>/<name> が必要です}"; shift 2;;
     --head) HEAD_BRANCH="${2:?--head には branch 名が必要です}"; shift 2;;
-    --backlog) BACKLOG=1; shift;;
     -h|--help) sed -n '2,9p' "$0" | sed -nE 's/^# ?//p'; exit 0;;
     -*) echo "不明な引数: $1" >&2; exit 2;;
     *)
@@ -30,17 +28,6 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
-
-if [[ "$BACKLOG" -eq 1 ]]; then
-  if [[ -n "$PR_NUM" || -n "$HEAD_BRANCH" ]]; then
-    echo "--backlog は PR番号または --head と同時に指定できません" >&2
-    exit 2
-  fi
-  backlog_args=(--report)
-  if [[ -n "$REPO" ]]; then backlog_args+=(--repo "$REPO"); fi
-  bash "$ROOT/check-pr-backlog.sh" "${backlog_args[@]}"
-  exit 0
-fi
 
 if [[ -n "$PR_NUM" ]] && ! printf '%s\n' "$PR_NUM" | grep -qE '^[0-9]+$'; then
   echo "✖ PR番号は数字で指定してください: $PR_NUM" >&2

@@ -48,7 +48,7 @@ PR は squash merge し、main に残る commit の件名は PR のタイトル�
 |---|---|
 | `pr-check` | PR のタイトルと本文の規約（[`scripts/check-pr.sh`](./scripts/check-pr.sh)） |
 | `node` | `pnpm test`（vitest）と `pnpm typecheck` |
-| `test (ubuntu-latest)`・`test (macos-latest)` | 規約検査スクリプトの self-test（`bash tests/run-tests.sh`） |
+| `test (ubuntu-latest)`・`test (macos-latest)` | Linux と macOS での `pnpm test` と、repo の script の検査（`bash tests/run-tests.sh`） |
 
 ## ローカルでの検証
 

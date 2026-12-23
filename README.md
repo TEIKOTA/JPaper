@@ -66,8 +66,7 @@ pnpm link --global # jpaper コマンドをどこからでも使えるように�
 ### 開発するときだけ要るもの
 
 - `gh`（GitHub CLI）: issue / PR の確認と初期設定
-- Python 3（`python3`）: hook の設定と一部の self-test
-- Ruby（`ruby`）: 一部の self-test
+- Python 3（`python3`）: repo の script の検査（`bash tests/run-tests.sh`）の一部
 - lefthook（commit-msg / pre-push のローカル hook）
 
 ```sh
@@ -170,7 +169,7 @@ LLM プロバイダは `LlmClient` の境界で差し替えられる。ローカ
 | `pnpm build` | `tsc` で `dist/` へビルドし、Web アプリの画面を `apps/web/dist/` へビルド |
 | `pnpm typecheck` | 型チェックのみ（emit しない。Web アプリも含む） |
 | `pnpm test` | vitest で単体テスト（決定的な検査で、LLM を含めない） |
-| `bash tests/run-tests.sh` | 規約検査スクリプトの self-test（`scripts/` を変更したら実行） |
+| `bash tests/run-tests.sh` | repo の script（件名の検査・CI の失敗の報告・repo の設定）の検査（`scripts/`・`tests/` を変えたら実行） |
 | `scripts/new-branch.sh <type> <issue番号> <slug>` | 規約を検証しながら topic branch を作成 |
 | `scripts/check-pr.sh [<PR番号>]` | PR のタイトル・body・issue との連結をローカルで検査（PR の作成・編集後） |
 
@@ -178,9 +177,9 @@ LLM プロバイダは `LlmClient` の境界で差し替えられる。ローカ
 
 issue や PR を出すときの手順と規約は [`CONTRIBUTING.md`](./CONTRIBUTING.md)。運用ガイドは [`AGENTS.md`](./AGENTS.md)（`CLAUDE.md` は symlink）。issue 駆動・PR 必須・日本語 Conventional Commits・ADR による決定の記録を、最初から lefthook とローカルの検査で機械的に強制している。
 
-検証はローカル script が正本（`bash tests/run-tests.sh` と `scripts/check-pr.sh`）。GitHub Actions（`.github/workflows/` の node-checks・pr-checks・self-test）は、同じ検査を Linux（self-test は macOS でも）でもう一度走らせる（[ADR](./docs/adr/20261014-enable-github-actions-on-public-repo.md)）。
+GitHub Actions（`.github/workflows/`）は PR ごとに、node-checks（`pnpm test`・`pnpm typecheck`・`pnpm build`。Windows では `pnpm test`）、self-test（Linux と macOS で `pnpm test` と `bash tests/run-tests.sh`）、pr-checks（`scripts/check-pr.sh`）を流す（[ADR](./docs/adr/20261014-enable-github-actions-on-public-repo.md)）。
 
-Claude Code 用の権限の既定と hook は `.claude/settings.json` にある。read-only コマンドの allowlist、secret ファイルの Read の拒否、`scripts/hooks/` の Bash ガード、未コミットの差分に対する Stop 時の警告を設定している。self-test は編集のたびには流さず、push の前に lefthook の pre-push が `scripts/run-selftest.sh` で流す。
+`.claude/settings.json` には、read-only コマンドの allowlist と secret ファイルの Read の拒否だけを置いている。
 
 ## ライセンス
 
