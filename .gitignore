@@ -49,7 +49,7 @@ coverage/
 # misc
 *.local
 
-# Python のバイトコード（hook の判定器を import した検証などで生成される）
+# Python のバイトコード（tests/ の Python の検査などで生成される）
 __pycache__/
 *.pyc
 # jpaper web が動いている間の目印（bin/self-update.mjs）

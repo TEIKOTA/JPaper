@@ -1,8 +1,7 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { parse } from "yaml";
 import { checkSkill, main } from "./check-skill-frontmatter.js";
 
 const REPO_SKILLS = path.join(import.meta.dirname, "..", ".claude", "skills");
@@ -65,7 +64,7 @@ describe("skill の frontmatter 検査（issue #416）", () => {
   it("ディレクトリでない・隠しディレクトリの SKILL.md は対象にしない", () => {
     const f = skill(".hidden", ["---", "name: x", "---"]);
     expect(run(path.dirname(path.dirname(f))).code).toBe(1);
-    expect(run(path.join(REPO_SKILLS, "fix-issue", "SKILL.md"))).toMatchObject({ code: 1 });
+    expect(run(path.join(REPO_SKILLS, "jpaper", "SKILL.md"))).toMatchObject({ code: 1 });
   });
 
   it("SKILL.md が無ければ exit 1", () => {
@@ -76,13 +75,5 @@ describe("skill の frontmatter 検査（issue #416）", () => {
 
   it("repository の全 skill が正常", () => {
     expect(run(REPO_SKILLS).code).toBe(0);
-  });
-
-  it("fix-issue は description 全文と issue 引数メタデータを保持する", () => {
-    const text = readFileSync(path.join(REPO_SKILLS, "fix-issue", "SKILL.md"), "utf8");
-    const meta = parse(text.split(/^---\s*$/m, 3)[1]!) as Record<string, unknown>;
-    expect(meta.description).toContain("#12");
-    expect(meta.arguments).toEqual(["issue"]);
-    expect(meta["argument-hint"]).toBe("[issue-number]");
   });
 });
